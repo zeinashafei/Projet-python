@@ -1,7 +1,13 @@
 import pygame
 
+Player_1_Mapping = {
+    pygame.K_w:      "accelerate",
+    pygame.K_s:      "brake_or_reverse",
+    pygame.K_a:      "turn_left",
+    pygame.K_d:      "turn_right",
+}
 
-MAPPING = {
+Player_2_Mapping = {
     pygame.K_UP:     "accelerate",
     pygame.K_DOWN:   "brake_or_reverse",
     pygame.K_LEFT:   "turn_left",
@@ -11,14 +17,11 @@ MAPPING = {
 
 class InputHandler:
 
-    def __init__(self):
-        self.mapping = MAPPING
-
-    def get_inputs(self) -> dict:
+    def get_inputs(self, mapping) -> dict:
         keys = pygame.key.get_pressed()
-        p = {action: False for action in self.mapping.values()}
+        p = {action: False for action in mapping.values()}
 
-        for key, action in self.mapping.items():
+        for key, action in mapping.items():
             if keys[key]:
                 p[action] = True
 

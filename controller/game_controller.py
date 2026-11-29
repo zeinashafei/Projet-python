@@ -6,7 +6,7 @@ from constants import (
 )
 from model.game_model import GameModel
 from view.game_view import GameView
-from controller.input_handler import InputHandler
+from controller.input_handler import InputHandler, Player_1_Mapping, Player_2_Mapping 
 
 
 class GameController:
@@ -52,9 +52,12 @@ class GameController:
         if self.model.state != GameState.RACING:
             return
 
-        p1_input = self.input_handler.get_inputs()
+        p1_input = self.input_handler.get_inputs(Player_1_Mapping)
+        p2_input = self.input_handler.get_inputs(Player_2_Mapping)
         car = self.model.car
+        car2 = self.model.car2
         self.apply_input(car, p1_input)
+        self.apply_input(car2, p2_input)
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
