@@ -5,6 +5,7 @@ MAPPING = {
     pygame.K_UP:     "accelerate",
     pygame.K_DOWN:   "brake_or_reverse",
     pygame.K_LEFT:   "turn_left",
+    pygame.K_RIGHT:  "turn_right",
 }
 
 
