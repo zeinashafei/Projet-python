@@ -28,9 +28,9 @@ class Car:
 
     def turn_right(self) -> None:
         if self.speed > 0:
-            self.angle += 3
-        elif self.speed < 0:
             self.angle -= 3
+        elif self.speed < 0:
+            self.angle += 3
 
     def update_position(self) -> None:
         angle_rad = math.radians(self.angle)
