@@ -62,6 +62,8 @@ class GameController:
             car.accelerate()
         elif player_input['brake_or_reverse']:
             car.brake_or_reverse()
+        if player_input['turn_left']:
+            car.turn_left()
 
     def render(self) -> None:
         self.view.draw(self.model)

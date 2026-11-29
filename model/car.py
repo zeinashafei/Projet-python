@@ -20,8 +20,16 @@ class Car:
     def brake_or_reverse(self) -> None:
         self.speed -= CAR_ACCELERATION
 
+    def turn_left(self) -> None:
+        if self.speed > 0:
+            self.angle += 3
+        elif self.speed < 0:
+            self.angle -= 3
+
     def update_position(self) -> None:
-        self.y += self.speed
+        angle_rad = math.radians(self.angle)
+        self.x += self.speed * math.sin(angle_rad)
+        self.y += self.speed * math.cos(angle_rad)
 
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
@@ -30,6 +38,6 @@ class Car:
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
-        rotated = pygame.transform.rotate(self.sprite, -self.angle)
+        rotated = pygame.transform.rotate(self.sprite, self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
