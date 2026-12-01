@@ -1,11 +1,12 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
+    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, FPS
 )
 
 from model.terrain import Road, Terrain
 
+EFFECT_BOOST = "boost"
 
 class Car:
 
@@ -20,6 +21,7 @@ class Car:
         self.vy = 0.0
         self.acceleration = 0.0
         self.drifting = False
+        self.boost_timer = 0
   
 
     def accelerate(self) -> None:
@@ -40,8 +42,18 @@ class Car:
         elif self.speed < 0:
             self.angle += 2
 
+    def add_effect(self, name, duration) -> None:
+        if name == EFFECT_BOOST:
+            self.boost_timer = duration * FPS
+
     def apply_traction(self, terrain, face_angle_x, face_angle_y) -> None:
         real_acceleration = self.acceleration * terrain.traction
+
+        if self.boost_timer > 0:
+            if self.acceleration >=0 :
+                real_acceleration += CAR_ACCELERATION
+            self.boost_timer -= 1
+
         self.vx += real_acceleration * face_angle_x
         self.vy += real_acceleration * face_angle_y
 
