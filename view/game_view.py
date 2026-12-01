@@ -6,6 +6,17 @@ from constants import (
 )
 from model.game_model import GameModel
 
+# Colours live in the view: the model only knows the terrain names.
+TERRAIN_COLORS = {
+    "road": (70, 70, 80),
+    "grass": (40, 160, 70),
+    "dirt": (140, 90, 40),
+    "ice": (170, 220, 240),
+    "sand": (220, 200, 130),
+    "wall": (30, 30, 30),
+    "void": (10, 10, 15),
+}
+
 
 class GameView:
 
@@ -41,17 +52,17 @@ class GameView:
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
     def _draw_racing(self, model: GameModel) -> None:
-
-        for row_idx, row in enumerate(model.circuit.grid):
-            for col_idx, tile in enumerate(row):
-                sprite = tile.get_sprite(TILE_SIZE)
-                self.screen.blit(
-                    sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
-
+        """Draw the circuit tiles, then the cars on top."""
         if model.circuit is None:
             return
-        surf, rect = model.car.get_rotated_sprite()
-        self.screen.blit(surf, rect)
 
-        surf2, rect2 = model.car2.get_rotated_sprite()
-        self.screen.blit(surf2, rect2)
+        for row in model.circuit.grid:
+            for tile in row:
+                rect = pygame.Rect(tile.col * TILE_SIZE, tile.row * TILE_SIZE,
+                                   TILE_SIZE, TILE_SIZE)
+                color = TERRAIN_COLORS.get(tile.terrain.name, COLOR_BG)
+                pygame.draw.rect(self.screen, color, rect)
+
+        for car in model.cars:
+            surf, rect = car.get_rotated_sprite()
+            self.screen.blit(surf, rect)
