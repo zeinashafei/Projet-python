@@ -11,16 +11,19 @@ class Car:
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
-        self.angle: float = 0.0
+        self.angle: float = 180.0
         self.color = color
-        self.sprite = self.build_sprite()
+        self.sprite = self.build_sprite() 
+        self.vx = 0.0
+        self.vy = 0.0
+        self.acceleration = 0.0
   
 
     def accelerate(self) -> None:
-        self.speed += CAR_ACCELERATION
+        self.acceleration += CAR_ACCELERATION
 
     def brake_or_reverse(self) -> None:
-        self.speed -= CAR_ACCELERATION
+        self.acceleration -= CAR_ACCELERATION
 
     def turn_left(self) -> None:
         if self.speed > 0:
@@ -36,8 +39,29 @@ class Car:
 
     def update_position(self) -> None:
         angle_rad = math.radians(self.angle)
-        self.x += self.speed * math.sin(angle_rad)
-        self.y += self.speed * math.cos(angle_rad)
+
+        face_angle_x = math.sin(angle_rad)
+        face_angle_y = math.cos(angle_rad)
+
+        self.vx += self.acceleration * face_angle_x
+        self.vy += self.acceleration * face_angle_y 
+
+        right_x = -face_angle_y
+        right_y = face_angle_x
+        sideways_speed = self.vx * right_x + self.vy * right_y
+
+        grip = 0.10
+
+        self.vx -= grip * sideways_speed * right_x
+        self.vy -= grip * sideways_speed * right_y
+
+        self.x += self.vx
+        self.y += self.vy
+
+        self.speed = (self.vx * face_angle_x) + (self.vy * face_angle_y)
+        self.acceleration = 0.0
+
+
 
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
