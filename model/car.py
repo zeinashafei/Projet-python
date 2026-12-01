@@ -27,15 +27,15 @@ class Car:
 
     def turn_left(self) -> None:
         if self.speed > 0:
-            self.angle += 3
+            self.angle += 2
         elif self.speed < 0:
-            self.angle -= 3
+            self.angle -= 2
 
     def turn_right(self) -> None:
         if self.speed > 0:
-            self.angle -= 3
+            self.angle -= 2
         elif self.speed < 0:
-            self.angle += 3
+            self.angle += 2
 
     def update_position(self) -> None:
         angle_rad = math.radians(self.angle)
@@ -50,7 +50,7 @@ class Car:
         right_y = face_angle_x
         sideways_speed = self.vx * right_x + self.vy * right_y
 
-        grip = 0.10
+        grip = 0.08
 
         self.vx -= grip * sideways_speed * right_x
         self.vy -= grip * sideways_speed * right_y
