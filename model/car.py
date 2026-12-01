@@ -17,6 +17,7 @@ class Car:
         self.vx = 0.0
         self.vy = 0.0
         self.acceleration = 0.0
+        self.drifting = False
   
 
     def accelerate(self) -> None:
@@ -50,10 +51,21 @@ class Car:
         right_y = face_angle_x
         sideways_speed = self.vx * right_x + self.vy * right_y
 
-        grip = 0.08
+        drift_friction = 0.08
+        grip = 0.15
 
-        self.vx -= grip * sideways_speed * right_x
-        self.vy -= grip * sideways_speed * right_y
+        self.drifting = abs(sideways_speed) > grip
+
+        if self.drifting:
+            sideways_correction = drift_friction * sideways_speed
+        else:
+            sideways_correction = sideways_speed
+
+        self.vx -= sideways_correction * right_x
+        self.vy -= sideways_correction * right_y
+
+        self.vx *= 0.995
+        self.vy *= 0.995
 
         self.x += self.vx
         self.y += self.vy
