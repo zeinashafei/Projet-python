@@ -4,6 +4,8 @@ from constants import (
     CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
 )
 
+from model.terrain import Road, Terrain
+
 
 class Car:
 
@@ -38,34 +40,38 @@ class Car:
         elif self.speed < 0:
             self.angle += 2
 
-    def update_position(self) -> None:
-        angle_rad = math.radians(self.angle)
+    def apply_traction(self, terrain, face_angle_x, face_angle_y) -> None:
+        real_acceleration = self.acceleration * terrain.traction
+        self.vx += real_acceleration * face_angle_x
+        self.vy += real_acceleration * face_angle_y
 
-        face_angle_x = math.sin(angle_rad)
-        face_angle_y = math.cos(angle_rad)
-
-        self.vx += self.acceleration * face_angle_x
-        self.vy += self.acceleration * face_angle_y 
-
+    def apply_grip(self, terrain, face_angle_x, face_angle_y) -> None:
         right_x = -face_angle_y
         right_y = face_angle_x
+
         sideways_speed = self.vx * right_x + self.vy * right_y
+        self.drifting = abs(sideways_speed) > terrain.grip
 
-        drift_friction = 0.08
-        grip = 0.15
-
-        self.drifting = abs(sideways_speed) > grip
 
         if self.drifting:
-            sideways_correction = drift_friction * sideways_speed
+            sideways_correction = terrain.drift_friction * sideways_speed
         else:
             sideways_correction = sideways_speed
 
         self.vx -= sideways_correction * right_x
         self.vy -= sideways_correction * right_y
 
-        self.vx *= 0.995
-        self.vy *= 0.995
+    def update_position(self, terrain) -> None:
+        angle_rad = math.radians(self.angle)
+        face_angle_x = math.sin(angle_rad)
+        face_angle_y = math.cos(angle_rad)
+
+        self.apply_traction(terrain, face_angle_x, face_angle_y)
+        self.apply_grip(terrain, face_angle_x, face_angle_y)
+
+        # Friction with the Air
+        self.vx *= 0.997
+        self.vy *= 0.997
 
         self.x += self.vx
         self.y += self.vy
