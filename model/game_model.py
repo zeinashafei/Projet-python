@@ -1,29 +1,48 @@
-from constants import GameState, GRID_ROWS, GRID_COLS
+from constants import GameState
 from model.car import Car
 from model.circuit import Circuit
-from model.road_tile import RoadTile
+from model.circuit_loader import CIRCUITS_DIR, load_circuit
+
+DEFAULT_CIRCUIT = CIRCUITS_DIR / "test.txt"
+CAR_COLORS = ((255, 60, 0), (0, 120, 255))
 
 
 class GameModel:
+    """Whole game state: current screen, circuit and cars."""
 
     def __init__(self):
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
-        self.car: Car | None = None
-        self.car2: Car | None = None
+        self.cars: list[Car] = []
 
-    def load_circuit(self) -> None:
-        grid = [[RoadTile(col=col_idx, row=row_idx)
-                for row_idx in range(GRID_COLS)] for col_idx in range(GRID_ROWS)]
-        self.circuit = Circuit(grid=grid)
-        self.spawn_car()
+    @property
+    def car(self) -> Car:
+        """Car of player 1."""
+        return self.cars[0]
 
-    def spawn_car(self) -> None:
-        self.car = Car(0, 9, color=(255, 60, 0))
-        self.car2 = Car(1, 9, color=(0, 120, 255))
+    @property
+    def car2(self) -> Car:
+        """Car of player 2."""
+        return self.cars[1]
+
+    def load_circuit(self, path=DEFAULT_CIRCUIT) -> None:
+        """Load a circuit file and place the cars on their start cells."""
+        self.circuit = load_circuit(path)
+        self.spawn_cars()
+
+    def spawn_cars(self) -> None:
+        """Create one car per player on the start cells of the circuit."""
+        self.cars = []
+        for player_index, color in enumerate(CAR_COLORS):
+            col, row = self.circuit.start_cell(player_index)
+            self.cars.append(Car(col, row, color=color))
 
     def update(self) -> None:
+        """
+        pour Zeina
+        on deplace chaque voiture par frame."""
         if self.state != GameState.RACING or self.circuit is None:
             return
-        self.car.update_position()
-        self.car2.update_position()
+        for car in self.cars:
+            terrain = self.circuit.terrain_at(car.x, car.y) # quel terrain est sous la voiture
+            car.update_position(terrain) # on le lui donne
