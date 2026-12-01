@@ -43,8 +43,8 @@ class Road(DrivableTerrain):
     name = "road"
     symbol = "R"
     traction = 1.0
-    grip = 1200.0
-    drift_friction = 1000.0
+    grip = 0.15
+    drift_friction = 0.08
 
 
 class Grass(DrivableTerrain):
@@ -53,8 +53,8 @@ class Grass(DrivableTerrain):
     name = "grass"
     symbol = "G"
     traction = 0.75
-    grip = 800.0
-    drift_friction = 600.0
+    grip = 0.10
+    drift_friction = 0.05
 
 
 class Dirt(DrivableTerrain):
@@ -63,8 +63,8 @@ class Dirt(DrivableTerrain):
     name = "dirt"
     symbol = "D"
     traction = 0.6
-    grip = 500.0
-    drift_friction = 350.0
+    grip = 0.07
+    drift_friction = 0.035
 
 
 class Ice(DrivableTerrain):
@@ -73,8 +73,8 @@ class Ice(DrivableTerrain):
     name = "ice"
     symbol = "I"
     traction = 0.3
-    grip = 120.0
-    drift_friction = 40.0
+    grip = 0.02
+    drift_friction = 0.008
 
 
 class Sand(DrivableTerrain):
@@ -87,8 +87,8 @@ class Sand(DrivableTerrain):
     name = "sand"
     symbol = "S"
     traction = 0.7
-    grip = 700.0
-    drift_friction = 700.0
+    grip = 0.09
+    drift_friction = 0.06
     rolling_resistance = 150.0
 
 
