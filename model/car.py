@@ -18,6 +18,8 @@ class Car:
         self.vy = 0.0
         self.acceleration = 0.0
         self.drifting = False
+        self.boost_timer = 0
+        self.respawn_point = (self.x, self.y, self.angle)
   
 
     def accelerate(self) -> None:
@@ -37,6 +39,18 @@ class Car:
             self.angle -= 2
         elif self.speed < 0:
             self.angle += 2
+
+    def set_respawn_point(self, x, y, angle) -> None:
+        self.respawn_point = (x, y, angle)
+
+    def respawn(self) -> None:
+        self.x, self.y, self.angle = self.respawn_point
+        self.vx = 0.0
+        self.vy = 0.0
+        self.speed = 0.0
+        self.acceleration = 0.0
+        self.drifting = False
+        self.boost_timer = 0
 
     def update_position(self) -> None:
         angle_rad = math.radians(self.angle)
