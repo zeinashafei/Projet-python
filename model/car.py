@@ -1,8 +1,13 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, LOCK_BRAKES, LOCK_ENGINE, LOCK_INVERTED, LOCK_STEERING, EFFECT_BOOST
+
+    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, LOCK_BRAKES, LOCK_ENGINE, LOCK_INVERTED, LOCK_STEERING, EFFECT_BOOST, FPS
+
 )
+
+from model.terrain import Road, Terrain
+
 
 
 class Car:
@@ -23,27 +28,36 @@ class Car:
         self.boost_timer = 0
         self.respawn_point = (self.x, self.y, self.angle)
         self.locks = set()
+
   
 
     def add_lock(self, lock) -> None:
         """Add a lock to the car, preventing certain actions."""
-        self.locks.add(lock)
 
+        self.locks.add(lock)
 
     def clear_locks(self) -> None:
         """Remove all locks from the car, allowing all actions."""
+
         self.locks.clear()
+
 
 
     def accelerate(self) -> None:
         """Increase the car's acceleration if not locked."""
+
         if LOCK_ENGINE not in self.locks:
             self.acceleration += CAR_ACCELERATION
 
+
+
     def brake_or_reverse(self) -> None:
         """Decrease the car's acceleration if not locked."""
+
         if LOCK_BRAKES not in self.locks:
             self.acceleration -= CAR_ACCELERATION
+
+
 
     def turn_left(self) -> None:
         self.steer(2)
@@ -53,6 +67,7 @@ class Car:
 
     def steer(self, angle_change) -> None:
         """Change the car's angle based on the input, while respecting locks."""
+
         if LOCK_STEERING in self.locks:
             return 
         if LOCK_INVERTED in self.locks:
@@ -63,11 +78,14 @@ class Car:
         elif self.speed < 0:
             self.angle -= angle_change
 
+
+
     def set_respawn_point(self, x, y, angle) -> None:
         self.respawn_point = (x, y, angle)
 
     def respawn(self) -> None:
         """Reset the car's position to the respawn point and stop the car."""
+
         self.x, self.y, self.angle = self.respawn_point
         self.vx = 0.0
         self.vy = 0.0
@@ -78,39 +96,77 @@ class Car:
         self.clear_locks()
 
 
-    def update_position(self) -> None:
-        angle_rad = math.radians(self.angle)
 
-        face_angle_x = math.sin(angle_rad)
-        face_angle_y = math.cos(angle_rad)
+    def add_effect(self, name, duration) -> None:
+        """Apply an effect to the car for a certain duration."""
 
-        self.vx += self.acceleration * face_angle_x
-        self.vy += self.acceleration * face_angle_y 
+        if name == EFFECT_BOOST:
+            # Convert the boost duration from seconds to frames.
+            self.boost_timer = duration * FPS
 
+
+
+    def apply_traction(self, terrain, face_angle_x, face_angle_y) -> None:
+        """Apply traction to the car based on the terrain's properties.Update acceleration and velocity accordingly."""
+
+        real_acceleration = self.acceleration * terrain.traction
+
+        if self.boost_timer > 0:
+            if self.acceleration >=0 :
+                real_acceleration += CAR_ACCELERATION
+            self.boost_timer -= 1
+
+        self.vx += real_acceleration * face_angle_x
+        self.vy += real_acceleration * face_angle_y
+
+
+
+    def apply_grip(self, terrain, face_angle_x, face_angle_y) -> None:
+        """Apply grip to the car based on the terrain's properties. 
+           Use the grip value to detect drifting and reduce sliding."""
+
+        # Rotate the facing direction by 90 degrees to find the car's right side.
         right_x = -face_angle_y
         right_y = face_angle_x
+
+        # Project the velocity onto the car's right side to measure sideways slip.
         sideways_speed = self.vx * right_x + self.vy * right_y
 
-        drift_friction = 0.08
-        grip = 0.15
+        # Use the magnitude so sliding left and sliding right have the same threshold.
+        self.drifting = abs(sideways_speed) > terrain.grip
 
-        self.drifting = abs(sideways_speed) > grip
 
         if self.drifting:
-            sideways_correction = drift_friction * sideways_speed
+            sideways_correction = terrain.drift_friction * sideways_speed
         else:
             sideways_correction = sideways_speed
 
         self.vx -= sideways_correction * right_x
         self.vy -= sideways_correction * right_y
 
-        self.vx *= 0.995
-        self.vy *= 0.995
+
+
+    def update_position(self, terrain) -> None:
+        """Update the car's position and velocity for one frame."""
+
+        angle_rad = math.radians(self.angle)
+        face_angle_x = math.sin(angle_rad)
+        face_angle_y = math.cos(angle_rad)
+
+        self.apply_traction(terrain, face_angle_x, face_angle_y)
+        self.apply_grip(terrain, face_angle_x, face_angle_y)
+
+        # Friction with the Air
+        self.vx *= 0.997
+        self.vy *= 0.997
 
         self.x += self.vx
         self.y += self.vy
 
+        # Measure signed speed along the car's nose so steering can account for reverse.
         self.speed = (self.vx * face_angle_x) + (self.vy * face_angle_y)
+
+        # Clear the pedal input so it is read again on the next frame.
         self.acceleration = 0.0
 
 
@@ -121,7 +177,11 @@ class Car:
                          CAR_HEIGHT), border_radius=5)
         return surf
 
+
+
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
+        """Return the rotated sprite and center it on the car's position."""
+
         rotated = pygame.transform.rotate(self.sprite, self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
