@@ -1,0 +1,33 @@
+# Terrain: R road, G grass, D dirt, I ice, S sand, W wall, . void
+# Blocks: 1/2 start, C checkpoint, F finish, B boost, ? item box,
+#         L steering lock, K brake lock, E engine cut, V inverted steering,
+#         X reset, . none
+name: Canyon
+laps: 3
+start_angle: 0
+terrain:
+WWWWWWWWWWWWWWWW
+WRRRRRRRSSSRRRRW
+WRRRRRRRSSSRRRRW
+WRRWWWWWWWWWWRRW
+WRRW........WRRW
+WRRW........WDDW
+WSSW........WDDW
+WSSW........WRRW
+WRR..........RRW
+WRRRRIIIIIRRRRRW
+WRRRRIIIIIRRRRRW
+WWWWWWWWWWWWWWWW
+blocks:
+................
+....1F....?.....
+....2F....?.....
+.............E..
+.CC.............
+.............X..
+..K.............
+.V...........CC.
+................
+....C.......L...
+....C.....B.....
+................
