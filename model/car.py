@@ -6,8 +6,10 @@ from constants import (
 
 
 class Car:
+    """Represents a player's car in the game."""
 
     def __init__(self, start_col: int, start_row: int, color = (255, 0, 0)):
+        """Initialize the car's position, speed, angle, and other attributes."""
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
@@ -24,18 +26,22 @@ class Car:
   
 
     def add_lock(self, lock) -> None:
+        """Add a lock to the car, preventing certain actions."""
         self.locks.add(lock)
 
 
     def clear_locks(self) -> None:
+        """Remove all locks from the car, allowing all actions."""
         self.locks.clear()
 
 
     def accelerate(self) -> None:
+        """Increase the car's acceleration if not locked."""
         if LOCK_ENGINE not in self.locks:
             self.acceleration += CAR_ACCELERATION
 
     def brake_or_reverse(self) -> None:
+        """Decrease the car's acceleration if not locked."""
         if LOCK_BRAKES not in self.locks:
             self.acceleration -= CAR_ACCELERATION
 
@@ -46,6 +52,7 @@ class Car:
         self.steer(-2)
 
     def steer(self, angle_change) -> None:
+        """Change the car's angle based on the input, while respecting locks."""
         if LOCK_STEERING in self.locks:
             return 
         if LOCK_INVERTED in self.locks:
@@ -60,6 +67,7 @@ class Car:
         self.respawn_point = (x, y, angle)
 
     def respawn(self) -> None:
+        """Reset the car's position to the respawn point and stop the car."""
         self.x, self.y, self.angle = self.respawn_point
         self.vx = 0.0
         self.vy = 0.0
