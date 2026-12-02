@@ -56,10 +56,15 @@ class Car:
         self.boost_timer = 0
 
     def add_effect(self, name, duration) -> None:
+        """Apply an effect to the car for a certain duration."""
+
         if name == EFFECT_BOOST:
+            # Convert the boost duration from seconds to frames.
             self.boost_timer = duration * FPS
 
     def apply_traction(self, terrain, face_angle_x, face_angle_y) -> None:
+        """Apply traction to the car based on the terrain's properties.Update acceleration and velocity accordingly."""
+
         real_acceleration = self.acceleration * terrain.traction
 
         if self.boost_timer > 0:
@@ -71,10 +76,17 @@ class Car:
         self.vy += real_acceleration * face_angle_y
 
     def apply_grip(self, terrain, face_angle_x, face_angle_y) -> None:
+        """Apply grip to the car based on the terrain's properties. 
+           Use the grip value to detect drifting and reduce sliding."""
+
+        # Rotate the facing direction by 90 degrees to find the car's right side.
         right_x = -face_angle_y
         right_y = face_angle_x
 
+        # Project the velocity onto the car's right side to measure sideways slip.
         sideways_speed = self.vx * right_x + self.vy * right_y
+
+        # Use the magnitude so sliding left and sliding right have the same threshold.
         self.drifting = abs(sideways_speed) > terrain.grip
 
 
@@ -87,6 +99,8 @@ class Car:
         self.vy -= sideways_correction * right_y
 
     def update_position(self, terrain) -> None:
+        """Update the car's position and velocity for one frame."""
+
         angle_rad = math.radians(self.angle)
         face_angle_x = math.sin(angle_rad)
         face_angle_y = math.cos(angle_rad)
@@ -101,7 +115,10 @@ class Car:
         self.x += self.vx
         self.y += self.vy
 
+        # Measure signed speed along the car's nose so steering can account for reverse.
         self.speed = (self.vx * face_angle_x) + (self.vy * face_angle_y)
+
+        # Clear the pedal input so it is read again on the next frame.
         self.acceleration = 0.0
 
 
@@ -113,6 +130,8 @@ class Car:
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
+        """Return the rotated sprite and center it on the car's position."""
+
         rotated = pygame.transform.rotate(self.sprite, self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
