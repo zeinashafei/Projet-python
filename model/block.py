@@ -1,10 +1,16 @@
 # Kart-Engine v2.3
 from abc import ABC, abstractmethod
 
-from constants import TILE_SIZE, BOOST_BLOCK_DURATION
-from model.car import (
-    EFFECT_BOOST, LOCK_STEERING, LOCK_BRAKES, LOCK_ENGINE, LOCK_INVERTED,
+from constants import (
+    TILE_SIZE, 
+    BOOST_BLOCK_DURATION, 
+    EFFECT_BOOST, 
+    LOCK_STEERING, 
+    LOCK_BRAKES, 
+    LOCK_ENGINE, 
+    LOCK_INVERTED
 )
+
 
 
 class Block(ABC):
