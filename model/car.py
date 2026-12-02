@@ -1,7 +1,7 @@
 import pygame
 import math
 from constants import (
-    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE
+    CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, LOCK_BRAKES, LOCK_ENGINE, LOCK_INVERTED, LOCK_STEERING, EFFECT_BOOST
 )
 
 
@@ -20,25 +20,41 @@ class Car:
         self.drifting = False
         self.boost_timer = 0
         self.respawn_point = (self.x, self.y, self.angle)
+        self.locks = set()
   
 
+    def add_lock(self, lock) -> None:
+        self.locks.add(lock)
+
+
+    def clear_locks(self) -> None:
+        self.locks.clear()
+
+
     def accelerate(self) -> None:
-        self.acceleration += CAR_ACCELERATION
+        if LOCK_ENGINE not in self.locks:
+            self.acceleration += CAR_ACCELERATION
 
     def brake_or_reverse(self) -> None:
-        self.acceleration -= CAR_ACCELERATION
+        if LOCK_BRAKES not in self.locks:
+            self.acceleration -= CAR_ACCELERATION
 
     def turn_left(self) -> None:
-        if self.speed > 0:
-            self.angle += 2
-        elif self.speed < 0:
-            self.angle -= 2
+        self.steer(2)
 
     def turn_right(self) -> None:
-        if self.speed > 0:
-            self.angle -= 2
+        self.steer(-2)
+
+    def steer(self, angle_change) -> None:
+        if LOCK_STEERING in self.locks:
+            return 
+        if LOCK_INVERTED in self.locks:
+            angle_change = -angle_change
+
+        if self.speed > 0: 
+            self.angle += angle_change
         elif self.speed < 0:
-            self.angle += 2
+            self.angle -= angle_change
 
     def set_respawn_point(self, x, y, angle) -> None:
         self.respawn_point = (x, y, angle)
@@ -51,6 +67,8 @@ class Car:
         self.acceleration = 0.0
         self.drifting = False
         self.boost_timer = 0
+        self.clear_locks()
+
 
     def update_position(self) -> None:
         angle_rad = math.radians(self.angle)
