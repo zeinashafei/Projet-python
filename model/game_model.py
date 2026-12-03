@@ -2,6 +2,7 @@ from constants import GameState
 from model.car import Car
 from model.circuit import Circuit
 from model.circuit_loader import CIRCUITS_DIR, load_circuit
+from model.item import ItemFactory
 from model.player import Player
 from model.race_manager import RaceManager
 
@@ -33,6 +34,8 @@ class GameModel:
         self.cars: list[Car] = []
         self.players: list[Player] = []
         self.race: RaceManager | None = None
+        # Used by the item boxes through world.item_factory.
+        self.item_factory = ItemFactory()
 
     @property
     def car(self) -> Car:
@@ -75,8 +78,31 @@ class GameModel:
         """
         pour Zeina
         on deplace chaque voiture par frame."""
-        if self.state != GameState.RACING or self.circuit is None:
+        if self.state != GameState.RACING or self.race is None:
             return
-        for car in self.cars:
+        self.race.update()
+        for player in self.players:
+            car = player.car
+            if not self.race.is_running:
+                # Countdown (or race over): the car stays still, and the
+                # pedal pressed meanwhile is forgotten so it does not pile up.
+                car.acceleration = 0.0
+                continue
             terrain = self.circuit.terrain_at(car.x, car.y) # quel terrain est sous la voiture
             car.update_position(terrain) # on le lui donne
+            self.check_new_cell(player)
+
+    def check_new_cell(self, player: Player) -> None:
+        """Trigger the block of the tile the car has just entered.
+
+        A block reacts once, when the car enters its tile, not at every
+        frame the car stays on it: we compare with the cell of the previous
+        frame, kept in player.last_cell.
+        """
+        tile = self.circuit.get_tile_at_pixel(player.car.x, player.car.y)
+        cell = (tile.col, tile.row) if tile is not None else None
+        if cell == player.last_cell:
+            return
+        player.last_cell = cell
+        if tile is not None and tile.block is not None:
+            tile.block.on_enter(player, self)
