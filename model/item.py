@@ -1,7 +1,9 @@
+import math
 import random
 from abc import ABC, abstractmethod
 
 from constants import EFFECT_BOOST
+from model.hazard import BananaPeel, FallingBomb, PlantedBomb
 
 
 class Rarity:
@@ -23,6 +25,20 @@ RARITY_WEIGHTS = {
 
 MUSHROOM_BOOST_DURATION = 1.5
 STAR_DURATION = 10
+# How far behind the car (pixels) a banana or a bomb is dropped, so that
+# the car does not drive over its own trap.
+DROP_DISTANCE = 45
+
+
+def point_behind(car, distance: float) -> tuple[float, float]:
+    """Pixel position `distance` pixels behind the car.
+
+    The car moves along (sin angle, cos angle), so behind it is the
+    opposite direction.
+    """
+    angle = math.radians(car.angle)
+    return (car.x - math.sin(angle) * distance,
+            car.y - math.cos(angle) * distance)
 
 
 class Item(ABC):
@@ -58,8 +74,7 @@ class Banana(Item):
     rarity = Rarity.COMMON
 
     def use(self, player, world) -> None:
-        # The peel itself is a hazard: it comes with hazard.py.
-        pass
+        world.add_hazard(BananaPeel(*point_behind(player.car, DROP_DISTANCE)))
 
 
 class Bomb(Item):
@@ -69,8 +84,7 @@ class Bomb(Item):
     rarity = Rarity.RARE
 
     def use(self, player, world) -> None:
-        # The planted bomb is a hazard: it comes with hazard.py.
-        pass
+        world.add_hazard(PlantedBomb(*point_behind(player.car, DROP_DISTANCE)))
 
 
 class Star(Item):
@@ -91,8 +105,8 @@ class BlueShell(Item):
     rarity = Rarity.LEGENDARY
 
     def use(self, player, world) -> None:
-        # The falling bomb is a hazard: it comes with hazard.py.
-        pass
+        target = world.opponent_of(player).car
+        world.add_hazard(FallingBomb(target.x, target.y))
 
 
 ALL_ITEMS = (Mushroom, Banana, Bomb, Star, BlueShell)

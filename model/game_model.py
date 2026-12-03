@@ -2,6 +2,7 @@ from constants import GameState
 from model.car import Car
 from model.circuit import Circuit
 from model.circuit_loader import CIRCUITS_DIR, load_circuit
+from model.hazard import Hazard
 from model.item import ItemFactory
 from model.player import Player
 from model.race_manager import RaceManager
@@ -36,6 +37,7 @@ class GameModel:
         self.race: RaceManager | None = None
         # Used by the item boxes through world.item_factory.
         self.item_factory = ItemFactory()
+        self.hazards: list[Hazard] = []
 
     @property
     def car(self) -> Car:
@@ -63,6 +65,21 @@ class GameModel:
         self.players = [Player(index, car) for index, car in enumerate(self.cars)]
         self.race = RaceManager(self.players, self.circuit.laps,
                                 self.circuit.gate_count)
+        self.hazards = []
+
+    def opponent_of(self, player: Player) -> Player:
+        """The other player (used by the blue shell)."""
+        return self.players[1 - player.index]
+
+    def add_hazard(self, hazard: Hazard) -> None:
+        """Put a hazard on the track (used by the items)."""
+        self.hazards.append(hazard)
+
+    def update_hazards(self) -> None:
+        """Let every hazard react, then remove the ones that are gone."""
+        for hazard in self.hazards:
+            hazard.update(self)
+        self.hazards = [hazard for hazard in self.hazards if hazard.alive]
 
     def spawn_cars(self) -> None:
         """Create one car per player on the start cells of the circuit."""
@@ -91,6 +108,8 @@ class GameModel:
             terrain = self.circuit.terrain_at(car.x, car.y) # quel terrain est sous la voiture
             car.update_position(terrain) # on le lui donne
             self.check_new_cell(player)
+        if self.race.is_running:
+            self.update_hazards()
 
     def check_new_cell(self, player: Player) -> None:
         """Trigger the block of the tile the car has just entered.
