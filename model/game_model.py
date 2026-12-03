@@ -1,4 +1,4 @@
-from constants import GameState
+from constants import CAR_WIDTH, GameState
 from model.car import Car
 from model.circuit import Circuit
 from model.circuit_loader import CIRCUITS_DIR, load_circuit
@@ -9,6 +9,10 @@ from model.race_manager import RaceManager
 
 DEFAULT_CIRCUIT = CIRCUITS_DIR / "circuit1.txt"
 CAR_COLORS = ((255, 60, 0), (0, 120, 255))
+# Half the size of the square used to test if a car touches a wall.
+CAR_HIT_RADIUS = CAR_WIDTH // 2
+# Share of the speed kept (and reversed) when a car bounces off a wall.
+WALL_BOUNCE = 0.5
 
 
 def car_angle(start_angle: int) -> int:
@@ -118,7 +122,9 @@ class GameModel:
                 car.acceleration = 0.0
                 continue
             terrain = self.circuit.terrain_at(car.x, car.y) # quel terrain est sous la voiture
+            old_x, old_y = car.x, car.y
             car.update_position(terrain) # on le lui donne
+            self.resolve_walls(car, old_x, old_y)
             # Special effect of the ground the car has just moved onto
             # (the void sends it back to its last checkpoint).
             self.circuit.terrain_at(car.x, car.y).affect_car(car)
@@ -140,3 +146,35 @@ class GameModel:
         player.last_cell = cell
         if tile is not None and tile.block is not None:
             tile.block.on_enter(player, self)
+
+    def is_blocked(self, x: float, y: float) -> bool:
+        """True if a car centred on (x, y) would touch a wall.
+
+        We test the four corners of a square around the centre, so the car
+        stops at its edge and not only when its middle reaches the wall.
+        """
+        r = CAR_HIT_RADIUS
+        for corner_x, corner_y in ((x - r, y - r), (x + r, y - r),
+                                   (x - r, y + r), (x + r, y + r)):
+            if self.circuit.terrain_at(corner_x, corner_y).solid:
+                return True
+        return False
+
+    def resolve_walls(self, car: Car, old_x: float, old_y: float) -> None:
+        """Undo the part of the last move that went into a wall, with a bounce.
+
+        One axis at a time: first keep the horizontal move only if it is
+        free, then the vertical one. A car hitting a wall at an angle so
+        loses only the speed going into the wall and slides along it,
+        instead of sticking to it.
+        """
+        new_x, new_y = car.x, car.y
+        if not self.is_blocked(new_x, new_y):
+            return
+        if self.is_blocked(new_x, old_y):
+            new_x = old_x
+            car.vx = -car.vx * WALL_BOUNCE
+        if self.is_blocked(new_x, new_y):
+            new_y = old_y
+            car.vy = -car.vy * WALL_BOUNCE
+        car.x, car.y = new_x, new_y
