@@ -6,6 +6,8 @@ from constants import (
 )
 from model.game_model import GameModel
 from model.hazard import BOMB_RADIUS, FallingBomb, Hazard, PlantedBomb
+from view.hud import Hud
+from view.menu_view import MenuView
 from view.track_renderer import TrackRenderer
 
 BANANA_COLOR = (250, 215, 40)
@@ -24,6 +26,9 @@ class GameView:
         self.font = pygame.font.SysFont("Arial", 24)
         # Islem's renderer: draws terrains and blocks once per circuit.
         self.track_renderer = TrackRenderer()
+        self.hud = Hud()
+        # Islem's menus: used here for the results screen.
+        self.menu_view = MenuView(self.track_renderer)
 
     def draw(self, model: GameModel) -> None:
         self.screen.fill(COLOR_BG)
@@ -65,6 +70,14 @@ class GameView:
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
+
+        if model.race is None:
+            return
+        self.hud.draw(self.screen, model)
+        if model.race.is_finished:
+            winner = model.race.winner
+            self.menu_view.draw_results(self.screen, winner.name, winner.car.color,
+                                        self.hud.result_lines(model))
 
     def draw_hazard(self, hazard: Hazard) -> None:
         """Draw one hazard. FallingBomb is tested first: it is also a
