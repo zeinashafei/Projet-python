@@ -149,10 +149,10 @@ class MenuView:
         self.centered(screen, f"{winner.name} gagne !", 230, self.title_font,
                       winner.car.car_type.color)
         for i, player in enumerate(model.players):
-            if player in race.finish_times:
-                result = format_time(race.finish_times[player])
+            if player.finished:
+                result = format_time(player.finish_time)
             else:
-                result = f"tour {race.current_lap(player)}/{race.laps_required}"
+                result = f"tour {race.current_lap(player)}/{race.laps}"
             self.centered(screen, f"{player.name} ({player.car.car_type.name}) : {result}",
                           330 + i * 45, self.font)
         self.hint(screen, "Entrée : retour au menu")
