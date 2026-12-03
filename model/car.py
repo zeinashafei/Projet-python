@@ -6,7 +6,7 @@ from constants import (
 
 )
 
-from model.terrain import Road, Terrain
+
 
 
 
@@ -103,6 +103,25 @@ class Car:
         if name == EFFECT_BOOST:
             # Convert the boost duration from seconds to frames.
             self.boost_timer = duration * FPS
+
+
+
+    def hit_by_banana(self) -> None:
+        """Handle the car being hit by a banana/ speed divided by 2."""
+        self.vx /= 2
+        self.vy /= 2
+        self.speed /= 2
+
+
+
+    def hit_by_bomb(self) -> None:
+        """Handle the car being hit by a bomb/ stops car."""
+        self.vx = 0
+        self.vy = 0
+        self.speed = 0
+        self.acceleration = 0
+        self.drifting = False
+        self.boost_timer = 0
 
 
 
