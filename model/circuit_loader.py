@@ -8,8 +8,10 @@ from model.terrain import ALL_TERRAINS
 from model.tile import Tile
 
 CIRCUITS_DIR = Path(__file__).resolve().parent.parent / "circuits"
-SECTION_SEPARATOR = "---"
-EMPTY_BLOCK = "-"
+COMMENT_PREFIX = "#"
+TERRAIN_TITLE = "terrain:"
+BLOCKS_TITLE = "blocks:"
+EMPTY_BLOCK = "."
 START_SYMBOLS = {"1": 0, "2": 1}
 # Cells that touch a cell: right, left, down, up (no diagonals).
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -27,21 +29,23 @@ class CircuitFormatError(Exception):
 def load_circuit(path: Path) -> Circuit:
     """Read a circuit file and build the matching Circuit.
 
-    File format:
-        name=<name>
-        laps=<number of laps>
-        ---
+    File format (lines starting with '#' are comments):
+        name: <name>
+        laps: <number of laps>
+        start_angle: <degrees, 0 = right, 90 = up>   (optional, 0 by default)
+        terrain:
         GRID_ROWS lines of GRID_COLS terrain symbols
-        ---
-        GRID_ROWS lines of GRID_COLS block symbols ("-" means no block)
+        blocks:
+        GRID_ROWS lines of GRID_COLS block symbols ("." means no block)
     """
-    lines = [line.rstrip() for line in path.read_text(encoding="utf-8").splitlines()]
+    lines = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()]
     sections = split_sections(lines)
-    if len(sections) != 3:
-        raise CircuitFormatError(
-            f"{path.name}: expected 3 sections separated by '---', "
-            f"found {len(sections)}")
-    header, terrain_rows, block_rows = sections
+    for title in (TERRAIN_TITLE, BLOCKS_TITLE):
+        if title not in sections:
+            raise CircuitFormatError(f"{path.name}: missing '{title}' line")
+    header = sections["header"]
+    terrain_rows = sections[TERRAIN_TITLE]
+    block_rows = sections[BLOCKS_TITLE]
 
     settings = read_header(header, path.name)
     check_grid_shape(terrain_rows, "terrain", path.name)
@@ -73,7 +77,7 @@ def load_circuit(path: Path) -> Circuit:
 
     gate_count = assign_gate_ids(grid)
     return Circuit(settings["name"], int(settings["laps"]), grid, start_cells,
-                   gate_count)
+                   gate_count, int(settings["start_angle"]))
 
 
 def make_block(symbol: str, col: int, row: int,
@@ -130,28 +134,39 @@ def is_free_checkpoint(tile: Tile) -> bool:
     return isinstance(tile.block, Checkpoint) and tile.block.gate_id == -1
 
 
-def split_sections(lines: list[str]) -> list[list[str]]:
-    """Split the file lines into sections, ignoring empty lines."""
-    sections = [[]]
+def split_sections(lines: list[str]) -> dict[str, list[str]]:
+    """Sort the useful lines into the sections 'header', 'terrain:', 'blocks:'.
+
+    Empty lines and comments are skipped. Everything before the first title
+    line is the header; a title line ('terrain:' or 'blocks:') starts a new
+    section.
+    """
+    sections = {"header": []}
+    current = "header"
     for line in lines:
-        if line == SECTION_SEPARATOR:
-            sections.append([])
-        elif line:
-            sections[-1].append(line)
+        if not line or line.startswith(COMMENT_PREFIX):
+            continue
+        if line in (TERRAIN_TITLE, BLOCKS_TITLE):
+            current = line
+            sections[current] = []
+        else:
+            sections[current].append(line)
     return sections
 
 
 def read_header(header: list[str], file_name: str) -> dict[str, str]:
-    """Read the 'key=value' lines and check that name and laps are given."""
-    settings = {}
+    """Read the 'key: value' lines and check name, laps and start_angle."""
+    settings = {"start_angle": "0"}
     for line in header:
-        key, _, value = line.partition("=")
+        key, _, value = line.partition(":")
         settings[key.strip()] = value.strip()
     for key in ("name", "laps"):
         if key not in settings:
-            raise CircuitFormatError(f"{file_name}: missing '{key}=' line")
+            raise CircuitFormatError(f"{file_name}: missing '{key}:' line")
     if not settings["laps"].isdigit() or int(settings["laps"]) < 1:
         raise CircuitFormatError(f"{file_name}: laps must be a positive number")
+    if not settings["start_angle"].lstrip("-").isdigit():
+        raise CircuitFormatError(f"{file_name}: start_angle must be a number")
     return settings
 
 

@@ -3,8 +3,19 @@ from model.car import Car
 from model.circuit import Circuit
 from model.circuit_loader import CIRCUITS_DIR, load_circuit
 
-DEFAULT_CIRCUIT = CIRCUITS_DIR / "test.txt"
+DEFAULT_CIRCUIT = CIRCUITS_DIR / "circuit1.txt"
 CAR_COLORS = ((255, 60, 0), (0, 120, 255))
+
+
+def car_angle(start_angle: int) -> int:
+    """Turn a circuit start_angle into the angle used by Car.
+
+    In the circuit file 0 means right and 90 means up (usual maths angles).
+    The car moves along (sin a, cos a) with y going down the screen, so for
+    the car 0 means down, 90 right and 180 up: it is the same turn shifted
+    by 90 degrees.
+    """
+    return start_angle + 90
 
 
 class GameModel:
@@ -35,7 +46,10 @@ class GameModel:
         self.cars = []
         for player_index, color in enumerate(CAR_COLORS):
             col, row = self.circuit.start_cell(player_index)
-            self.cars.append(Car(col, row, color=color))
+            car = Car(col, row, color=color)
+            car.angle = car_angle(self.circuit.start_angle)
+            car.set_respawn_point(car.x, car.y, car.angle)
+            self.cars.append(car)
 
     def update(self) -> None:
         """

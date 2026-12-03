@@ -10,11 +10,14 @@ class Circuit:
     OUTSIDE = Void()
 
     def __init__(self, name: str, laps: int, grid: list[list[Tile]],
-                 start_cells: dict[int, tuple[int, int]], gate_count: int):
+                 start_cells: dict[int, tuple[int, int]], gate_count: int,
+                 start_angle: int = 0):
         """Store the grid (a list of rows) and the race settings.
 
         start_cells maps a player index (0 or 1) to its (col, row) cell.
         gate_count is the number of checkpoint gates to pass in each lap.
+        start_angle is the direction the cars face at the start, in degrees
+        (0 = right, 90 = up, 180 = left, 270 = down).
         """
         self.name = name # nom du circuit 
         self.laps = laps # nombre de tours
@@ -23,6 +26,7 @@ class Circuit:
         self.cols = len(grid[0]) if grid else 0
         self.start_cells = start_cells # case de depart de chaque joueuer
         self.gate_count = gate_count # porte  a franchir par chque joueur
+        self.start_angle = start_angle
 
     def get_tile(self, col: int, row: int) -> Tile | None:
         """Return the tile at (col, row), or None outside the grid."""
