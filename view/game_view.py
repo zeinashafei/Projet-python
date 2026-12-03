@@ -34,6 +34,11 @@ class GameView:
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
             self._draw_menu(model)
+        elif model.state == GameState.CIRCUIT_SELECT:
+            self.menu_view.draw_circuit_select(
+                self.screen, model.circuit_names, model.circuit_index,
+                model.circuit_previews[model.circuit_index],
+            )
         elif model.state == GameState.RACING:
             self._draw_racing(model)
         pygame.display.flip()

@@ -38,6 +38,10 @@ class GameModel:
         # Used by the item boxes through world.item_factory.
         self.item_factory = ItemFactory()
         self.hazards: list[Hazard] = []
+        self.circuit_paths = sorted(CIRCUITS_DIR.glob("circuit*.txt"))
+        self.circuit_index = 0
+        self.circuit_previews = [load_circuit(path) for path in self.circuit_paths]
+        self.circuit_names = [circuit.name for circuit in self.circuit_previews]
 
     @property
     def car(self) -> Car:
@@ -48,6 +52,14 @@ class GameModel:
     def car2(self) -> Car:
         """Car of player 2."""
         return self.cars[1]
+
+    @property
+    def selected_circuit_path(self):
+        """Path of the circuit currently selected in the menu."""
+        return self.circuit_paths[self.circuit_index]
+
+    def change_circuit(self, step: int) -> None:
+        self.circuit_index = (self.circuit_index + step) % len(self.circuit_paths)
 
     def load_circuit(self, path=DEFAULT_CIRCUIT) -> None:
         """Load a circuit file and get a race ready on it."""

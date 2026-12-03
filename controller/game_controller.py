@@ -11,6 +11,7 @@ from controller.input_handler import InputHandler, Player_1_Mapping, Player_2_Ma
 
 class GameController:
 
+
     def __init__(self):
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.clock = pygame.time.Clock()
@@ -19,12 +20,16 @@ class GameController:
         self.input_handler = InputHandler()
         self.running = True
 
+
+
     def run(self) -> None:
         while self.running:
             self.handle_events()
             self.update()
             self.render()
             self.clock.tick(FPS)
+
+
 
     def handle_events(self) -> None:
         for event in pygame.event.get():
@@ -34,19 +39,39 @@ class GameController:
             elif event.type == pygame.KEYDOWN:
                 self.handle_keydown(event.key)
 
+
+
     def handle_keydown(self, key: int) -> None:
 
         state = self.model.state
 
         if state == GameState.MENU:
             self.handle_menu_key(key)
+        elif state == GameState.CIRCUIT_SELECT:
+            self.handle_circuit_select_key(key)
+
+
 
     def handle_menu_key(self, key: int) -> None:
         if key == pygame.K_RETURN:
-            self.model.load_circuit()
-            self.model.state = GameState.RACING
+            self.model.state = GameState.CIRCUIT_SELECT
         elif key == pygame.K_ESCAPE:
             self.quit()
+
+
+
+    def handle_circuit_select_key(self, key: int) -> None:
+        if key == pygame.K_UP:
+            self.model.change_circuit(-1)
+        elif key == pygame.K_DOWN:
+            self.model.change_circuit(1)
+        elif key == pygame.K_RETURN:
+            self.model.load_circuit(self.model.selected_circuit_path)
+            self.model.state = GameState.RACING
+        elif key == pygame.K_ESCAPE:
+            self.model.state = GameState.MENU
+
+
 
     def update(self) -> None:
         if self.model.state != GameState.RACING:
@@ -60,6 +85,8 @@ class GameController:
         self.apply_input(car2, p2_input)
         self.model.update()
 
+
+
     def apply_input(self, car, player_input) -> None:
         if player_input['accelerate']:
             car.accelerate()
@@ -70,8 +97,12 @@ class GameController:
         elif player_input['turn_right']:
             car.turn_right()
 
+
+
     def render(self) -> None:
         self.view.draw(self.model)
+
+
 
     def quit(self) -> None:
         self.running = False
