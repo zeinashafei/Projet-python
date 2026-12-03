@@ -107,6 +107,9 @@ class GameModel:
                 continue
             terrain = self.circuit.terrain_at(car.x, car.y) # quel terrain est sous la voiture
             car.update_position(terrain) # on le lui donne
+            # Special effect of the ground the car has just moved onto
+            # (the void sends it back to its last checkpoint).
+            self.circuit.terrain_at(car.x, car.y).affect_car(car)
             self.check_new_cell(player)
         if self.race.is_running:
             self.update_hazards()
