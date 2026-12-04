@@ -2,7 +2,7 @@ import math
 import random
 from abc import ABC, abstractmethod
 
-from constants import EFFECT_BOOST
+from constants import EFFECT_BOOST, FPS
 from model.hazard import BananaPeel, FallingBomb, PlantedBomb
 
 
@@ -94,8 +94,7 @@ class Star(Item):
     rarity = Rarity.EPIC
 
     def use(self, player, world) -> None:
-        # Needs the invulnerability effect in Car (Zeina).
-        pass
+        player.star_timer = STAR_DURATION * FPS
 
 
 class BlueShell(Item):

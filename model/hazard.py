@@ -9,6 +9,8 @@ from constants import (
 )
 
 
+# How long (seconds) the explosion stays visible after the blast.
+EXPLOSION_DURATION = 0.5
 
 
 class Hazard(ABC):
@@ -42,6 +44,8 @@ class BananaPeel(Hazard):
 
     def update(self, world) -> None:
         for player in world.players:
+            if player.is_invulnerable:
+                continue
             if self.is_near(player.car, BANANA_RADIUS):
                 player.car.hit_by_banana()
                 self.alive = False
@@ -58,23 +62,42 @@ class PlantedBomb(Hazard):
     def __init__(self, x: float, y: float):
         super().__init__(x, y)
         self.timer = self.delay * FPS  # frames left before the explosion
+        self.exploded = False
+        self.blast_timer = EXPLOSION_DURATION * FPS  # frames the blast is shown
 
     @property
     def time_left(self) -> float:
         """Seconds before the explosion (for the view)."""
         return self.timer / FPS
 
+    @property
+    def blast_progress(self) -> float:
+        """0 when the bomb has just exploded, 1 when the blast is over."""
+        return 1 - self.blast_timer / (EXPLOSION_DURATION * FPS)
+
     def update(self, world) -> None:
+        if self.exploded:
+            # The blast stays a moment on screen, then the bomb is gone.
+            self.blast_timer -= 1
+            if self.blast_timer <= 0:
+                self.alive = False
+            return
         self.timer -= 1
         if self.timer <= 0:
             self.explode(world)
 
     def explode(self, world) -> None:
-        """Stop every car in the blast, then disappear."""
+        """Stop every car in the blast (except a player with the star).
+
+        The cars are hit only once, at this moment; the bomb then only
+        shows its blast until blast_timer runs out.
+        """
         for player in world.players:
+            if player.is_invulnerable:
+                continue
             if self.is_near(player.car, BOMB_RADIUS):
                 player.car.hit_by_bomb()
-        self.alive = False
+        self.exploded = True
 
 
 class FallingBomb(PlantedBomb):

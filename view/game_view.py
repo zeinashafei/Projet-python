@@ -67,6 +67,9 @@ class GameView:
         for hazard in model.hazards:
             self.draw_hazard(hazard)
 
+        for player in model.players:
+            if player.is_invulnerable:
+                self.draw_star_glow(player.car)
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
@@ -79,10 +82,22 @@ class GameView:
             self.menu_view.draw_results(self.screen, winner.name, winner.car.color,
                                         self.hud.result_lines(model))
 
+    def draw_star_glow(self, car) -> None:
+        """A blinking golden halo under a car that has the star."""
+        if int(pygame.time.get_ticks() / 100) % 2 == 0:
+            color = (255, 230, 60, 150)
+        else:
+            color = (255, 160, 0, 150)
+        glow = pygame.Surface((80, 80), pygame.SRCALPHA)
+        pygame.draw.circle(glow, color, (40, 40), 38)
+        self.screen.blit(glow, (int(car.x) - 40, int(car.y) - 40))
+
     def draw_hazard(self, hazard: Hazard) -> None:
         """Draw one hazard. FallingBomb is tested first: it is also a
         PlantedBomb (inheritance), but it is drawn differently."""
-        if isinstance(hazard, FallingBomb):
+        if isinstance(hazard, PlantedBomb) and hazard.exploded:
+            self.draw_explosion(hazard)
+        elif isinstance(hazard, FallingBomb):
             self.draw_falling_bomb(hazard)
         elif isinstance(hazard, PlantedBomb):
             self.draw_planted_bomb(hazard)
@@ -92,18 +107,36 @@ class GameView:
     def draw_banana(self, hazard: Hazard) -> None:
         """A yellow banana peel lying on the track."""
         x, y = int(hazard.x), int(hazard.y)
-        for dx, dy in ((-7, 4), (7, 4), (0, -6)):  # three bits of peel
-            pygame.draw.ellipse(self.screen, BANANA_COLOR, (x + dx - 6, y + dy - 4, 12, 8))
-            pygame.draw.ellipse(self.screen, BANANA_EDGE, (x + dx - 6, y + dy - 4, 12, 8), 1)
-        pygame.draw.circle(self.screen, BANANA_COLOR, (x, y), 6)
+        for dx, dy in ((-10, 6), (10, 6), (0, -9)):  # three bits of peel
+            rect = (x + dx - 9, y + dy - 6, 18, 12)
+            pygame.draw.ellipse(self.screen, BANANA_COLOR, rect)
+            pygame.draw.ellipse(self.screen, BANANA_EDGE, rect, 2)
+        pygame.draw.circle(self.screen, BANANA_COLOR, (x, y), 9)
+        pygame.draw.circle(self.screen, BANANA_EDGE, (x, y), 9, 2)
 
     def draw_bomb(self, x: int, y: int, time_left: float) -> None:
-        """A black bomb whose fuse blinks faster as the explosion gets close."""
-        pygame.draw.circle(self.screen, BOMB_COLOR, (x, y), 12)
-        pygame.draw.line(self.screen, (120, 110, 100), (x + 6, y - 9), (x + 11, y - 16), 3)
+        """A black bomb whose fuse blinks faster as the explosion gets close.
+        A white outline keeps it visible on the dark road."""
+        pygame.draw.circle(self.screen, (235, 235, 235), (x, y), 18)
+        pygame.draw.circle(self.screen, BOMB_COLOR, (x, y), 16)
+        pygame.draw.circle(self.screen, (90, 90, 100), (x - 5, y - 5), 4)  # shine
+        pygame.draw.line(self.screen, (160, 140, 110), (x + 9, y - 12), (x + 15, y - 21), 4)
         blink_speed = 4 if time_left > 1 else 12  # blinks per second
         if int(pygame.time.get_ticks() / 1000 * blink_speed) % 2 == 0:
-            pygame.draw.circle(self.screen, FUSE_COLOR, (x + 11, y - 16), 4)
+            pygame.draw.circle(self.screen, FUSE_COLOR, (x + 15, y - 21), 6)
+
+    def draw_explosion(self, bomb: PlantedBomb) -> None:
+        """An orange blast that grows to the blast radius, then fades."""
+        x, y = int(bomb.x), int(bomb.y)
+        progress = bomb.blast_progress  # 0 -> 1
+        radius = max(6, int(BOMB_RADIUS * min(1.0, progress * 2)))
+        alpha = int(220 * (1 - progress))
+        blast = pygame.Surface((BOMB_RADIUS * 2, BOMB_RADIUS * 2), pygame.SRCALPHA)
+        center = (BOMB_RADIUS, BOMB_RADIUS)
+        pygame.draw.circle(blast, (255, 120, 20, alpha), center, radius)
+        pygame.draw.circle(blast, (255, 230, 80, alpha), center, radius * 2 // 3)
+        pygame.draw.circle(blast, (255, 255, 230, alpha), center, radius // 3)
+        self.screen.blit(blast, (x - BOMB_RADIUS, y - BOMB_RADIUS))
 
     def draw_planted_bomb(self, bomb: PlantedBomb) -> None:
         """The bomb, plus a red circle showing the blast area at the end."""

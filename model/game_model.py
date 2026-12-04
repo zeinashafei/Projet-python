@@ -87,6 +87,18 @@ class GameModel:
         """The other player (used by the blue shell)."""
         return self.players[1 - player.index]
 
+    def use_item(self, player_index: int) -> None:
+        """Use the item held by a player, if any, during the race.
+
+        The item works on its own through use(player, world); then the
+        player holds nothing and can take a new item from a '?' box.
+        """
+        player = self.players[player_index]
+        if player.item is None or not self.race.is_running or player.finished:
+            return
+        player.item.use(player, self)
+        player.item = None
+
     def add_hazard(self, hazard: Hazard) -> None:
         """Put a hazard on the track (used by the items)."""
         self.hazards.append(hazard)
@@ -121,6 +133,8 @@ class GameModel:
                 # pedal pressed meanwhile is forgotten so it does not pile up.
                 car.acceleration = 0.0
                 continue
+            if player.star_timer > 0:
+                player.star_timer -= 1
             terrain = self.circuit.terrain_at(car.x, car.y) # quel terrain est sous la voiture
             old_x, old_y = car.x, car.y
             car.update_position(terrain) # on le lui donne

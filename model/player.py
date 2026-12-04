@@ -22,6 +22,8 @@ class Player:
         # Cell the car was on at the previous frame, used to notice when it
         # enters a new tile (blocks react only once, on entering).
         self.last_cell: tuple[int, int] | None = None
+        # Frames left of the star: while > 0, bananas and bombs do nothing.
+        self.star_timer = 0
 
     @property
     def name(self) -> str:
@@ -32,6 +34,11 @@ class Player:
     def finished(self) -> bool:
         """True once the player has completed every lap."""
         return self.finish_time is not None
+
+    @property
+    def is_invulnerable(self) -> bool:
+        """True while the star is active."""
+        return self.star_timer > 0
 
     def has_passed_all_gates(self, gate_count: int) -> bool:
         """True if every checkpoint gate was passed during this lap."""

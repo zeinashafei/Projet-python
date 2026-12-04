@@ -82,6 +82,8 @@ class Hud:
         """Short names of the effects on the car: boost and locks."""
         car = player.car
         effects = []
+        if player.is_invulnerable:
+            effects.append("ÉTOILE")
         if car.boost_timer > 0:
             effects.append("BOOST")
         for lock in car.locks:
