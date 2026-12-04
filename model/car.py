@@ -176,8 +176,10 @@ class Car:
         self.apply_grip(terrain, face_angle_x, face_angle_y)
 
         # Friction with the Air
-        self.vx *= 0.997
-        self.vy *= 0.997
+        # Air friction, plus the rolling resistance of soft ground (sand).
+        friction = 0.997 * (1 - terrain.rolling_resistance)
+        self.vx *= friction
+        self.vy *= friction
 
         self.x += self.vx
         self.y += self.vy

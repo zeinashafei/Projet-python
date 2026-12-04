@@ -15,11 +15,13 @@ class GameState:
     MENU = "menu"
     CIRCUIT_SELECT = "circuit_select"
     RACING = "racing"
+    PAUSED = "paused"
 
 
 # --- Couleurs UI ---
 COLOR_BG = (15, 15, 25)
 COLOR_TEXT = (240, 240, 240)
+COLOR_DIM = (150, 150, 170)
 COLOR_ACCENT = (255, 200, 0)
 COLOR_PANEL = (30, 30, 50)
 COLOR_PANEL_BORDER = (60, 60, 100)

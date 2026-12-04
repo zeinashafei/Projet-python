@@ -51,6 +51,8 @@ class GameController:
             self.handle_circuit_select_key(key)
         elif state == GameState.RACING:
             self.handle_race_key(key)
+        elif state == GameState.PAUSED:
+            self.handle_pause_key(key)
 
     def handle_race_key(self, key: int) -> None:
         """Item keys during the race, Enter to leave the results screen."""
@@ -60,10 +62,32 @@ class GameController:
         if self.model.race.is_finished:
             if key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                 self.model.state = GameState.MENU
+        elif key == pygame.K_ESCAPE:
+            self.model.pause_index = 0
+            self.model.state = GameState.PAUSED
         elif key == pygame.K_SPACE:
             self.model.use_item(0)
         elif key in p2_item_keys:
             self.model.use_item(1)
+        elif key == pygame.K_r:
+            self.model.respawn_player(0)
+        elif key == pygame.K_BACKSPACE:
+            self.model.respawn_player(1)
+
+    def handle_pause_key(self, key: int) -> None:
+        """Pause menu: Up/Down to choose, Enter to confirm, Escape to resume.
+
+        There are only two buttons, so 1 - pause_index switches between them.
+        """
+        if key in (pygame.K_UP, pygame.K_DOWN):
+            self.model.pause_index = 1 - self.model.pause_index
+        elif key == pygame.K_ESCAPE:
+            self.model.state = GameState.RACING
+        elif key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            if self.model.pause_index == 0:
+                self.model.state = GameState.RACING
+            else:
+                self.model.state = GameState.MENU
 
 
 

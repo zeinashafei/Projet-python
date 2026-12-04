@@ -1,8 +1,6 @@
 import pygame
 from constants import (
-    WINDOW_WIDTH, WINDOW_HEIGHT,
-    COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
-    GameState,
+    COLOR_BG, GameState,
     BANANA_COLOR, BANANA_EDGE, BOMB_COLOR, FUSE_COLOR, SHADOW_COLOR, FALL_HEIGHT
 )
 from model.game_model import GameModel
@@ -18,17 +16,16 @@ class GameView:
 
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
-        self.font = pygame.font.SysFont("Arial", 24)
         # Islem's renderer: draws terrains and blocks once per circuit.
         self.track_renderer = TrackRenderer()
         self.hud = Hud()
-        # Islem's menus: used here for the results screen.
+        # Islem's menus: main menu, circuit selection, pause and results.
         self.menu_view = MenuView(self.track_renderer)
 
     def draw(self, model: GameModel) -> None:
         self.screen.fill(COLOR_BG)
         if model.state == GameState.MENU:
-            self._draw_menu(model)
+            self.menu_view.draw_main_menu(self.screen)
         elif model.state == GameState.CIRCUIT_SELECT:
             self.menu_view.draw_circuit_select(
                 self.screen, model.circuit_names, model.circuit_index,
@@ -36,26 +33,11 @@ class GameView:
             )
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+        elif model.state == GameState.PAUSED:
+            # The race stays visible, darkened, under the pause menu.
+            self._draw_racing(model)
+            self.menu_view.draw_pause(self.screen, model.pause_index)
         pygame.display.flip()
-
-    def _draw_menu(self, model: GameModel) -> None:
-        cx = WINDOW_WIDTH // 2
-
-        title_surf = self.font.render(
-            "Jeu de course 2D", True, COLOR_ACCENT)
-        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
-
-        options = [("JOUER (Enter)", GameState.RACING),
-                   ("QUITTER (Escape)", None)]
-        for i, (label, _) in enumerate(options):
-            y = 320 + i * 80
-            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
-            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
-                             rect, 2, border_radius=8)
-            text_surf = self.font.render(
-                label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
-            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
     def _draw_racing(self, model: GameModel) -> None:
         """Draw the circuit, then the hazards, then the cars on top."""

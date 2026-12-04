@@ -46,6 +46,8 @@ class GameModel:
         self.circuit_index = 0
         self.circuit_previews = [load_circuit(path) for path in self.circuit_paths]
         self.circuit_names = [circuit.name for circuit in self.circuit_previews]
+        # Pause menu: 0 = REPRENDRE, 1 = MENU PRINCIPAL
+        self.pause_index = 0
 
     @property
     def car(self) -> Car:
@@ -99,6 +101,11 @@ class GameModel:
         player.item.use(player, self)
         player.item = None
 
+    def respawn_player(self, player_index: int) -> None:
+        """Send a player back to their last checkpoint (respawn key)."""
+        if self.race.is_running:
+            self.players[player_index].car.respawn()
+
     def add_hazard(self, hazard: Hazard) -> None:
         """Put a hazard on the track (used by the items)."""
         self.hazards.append(hazard)
@@ -120,9 +127,8 @@ class GameModel:
             self.cars.append(car)
 
     def update(self) -> None:
-        """
-        pour Zeina
-        on deplace chaque voiture par frame."""
+        """Move every car by one frame, then let the walls, the terrain,
+        the blocks and the hazards react."""
         if self.state != GameState.RACING or self.race is None:
             return
         self.race.update()
