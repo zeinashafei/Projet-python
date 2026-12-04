@@ -42,6 +42,7 @@ class GameController:
 
 
     def handle_keydown(self, key: int) -> None:
+        """Dispatch key presses according to the current game state."""
 
         state = self.model.state
 
@@ -92,6 +93,8 @@ class GameController:
 
 
     def handle_menu_key(self, key: int) -> None:
+        """Open circuit selection with Enter or quit with Escape."""
+
         if key == pygame.K_RETURN:
             self.model.state = GameState.CIRCUIT_SELECT
         elif key == pygame.K_ESCAPE:
@@ -100,6 +103,8 @@ class GameController:
 
 
     def handle_circuit_select_key(self, key: int) -> None:
+        """Change the selected circuit, start the race, or return to the menu."""
+
         if key == pygame.K_UP:
             self.model.change_circuit(-1)
         elif key == pygame.K_DOWN:
@@ -113,6 +118,8 @@ class GameController:
 
 
     def update(self) -> None:
+        """Read both players' controls and advance the race by one frame."""
+
         if self.model.state != GameState.RACING:
             return
 
@@ -127,6 +134,8 @@ class GameController:
 
 
     def apply_input(self, car, player_input) -> None:
+        """Apply acceleration, braking or reverse, and steering to one car."""
+
         if player_input['accelerate']:
             car.accelerate()
         elif player_input['brake_or_reverse']:
