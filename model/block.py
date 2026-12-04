@@ -1,15 +1,14 @@
 from abc import ABC, abstractmethod
 
 from constants import (
-    TILE_SIZE, 
-    BOOST_BLOCK_DURATION, 
-    EFFECT_BOOST, 
-    LOCK_STEERING, 
-    LOCK_BRAKES, 
-    LOCK_ENGINE, 
-    LOCK_INVERTED
+    TILE_SIZE,
+    BOOST_BLOCK_DURATION,
+    EFFECT_BOOST,
+    LOCK_STEERING,
+    LOCK_BRAKES,
+    LOCK_ENGINE,
+    LOCK_INVERTED,
 )
-
 
 
 class Block(ABC):
@@ -65,6 +64,7 @@ class Checkpoint(Block):
         self.gate_id = -1
 
     def on_enter(self, player, world) -> None:
+        """Record the gate, remove the locks, and become the respawn point."""
         world.race.pass_checkpoint(player, self.gate_id)
         player.car.clear_locks()
         player.car.set_respawn_point(*self.center(), player.car.angle)
@@ -77,6 +77,7 @@ class FinishLine(Block):
     symbol = "F"
 
     def on_enter(self, player, world) -> None:
+        """Ask the race to count a lap, and become the respawn point."""
         world.race.cross_finish_line(player)
         player.car.set_respawn_point(*self.center(), player.car.angle)
 
@@ -88,6 +89,7 @@ class Boost(Block):
     symbol = "B"
 
     def on_enter(self, player, world) -> None:
+        """Start the boost effect on the car (needs Car.add_effect)."""
         player.car.add_effect(EFFECT_BOOST, BOOST_BLOCK_DURATION)
 
 
@@ -98,6 +100,7 @@ class ItemBox(Block):
     symbol = "?"
 
     def on_enter(self, player, world) -> None:
+        """Give an item, unless the player already holds one."""
         if player.item is None:
             player.item = world.item_factory.random_item()
 
@@ -109,6 +112,7 @@ class LockBlock(Block):
     lock: str = ""
 
     def on_enter(self, player, world) -> None:
+        """Put this block's lock on the car."""
         player.car.add_lock(self.lock)
 
 
@@ -151,6 +155,7 @@ class ResetBlock(Block):
     symbol = "X"
 
     def on_enter(self, player, world) -> None:
+        """Remove every lock from the car."""
         player.car.clear_locks()
 
 

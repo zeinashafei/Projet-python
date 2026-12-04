@@ -2,7 +2,8 @@ import random
 
 import pygame
 
-from constants import TILE_SIZE
+from constants import (TILE_SIZE, LOCK_STEERING, LOCK_BRAKES, LOCK_ENGINE,
+                       LOCK_INVERTED)
 from model.block import Block, StartBlock, LockBlock
 from model.circuit import Circuit
 from model.terrain import Terrain
@@ -18,11 +19,13 @@ TERRAIN_COLORS = {
     "void": (12, 12, 20),
 }
 
+# Short label of each lock: written on the lock blocks, and reused by the
+# HUD to show the active effects.
 LOCK_LABELS = {
-    "steering_lock": "DIR",
-    "brake_lock": "FREIN",
-    "engine_cut": "MOTEUR",
-    "inverted_steering": "INV",
+    LOCK_STEERING: "DIR",
+    LOCK_BRAKES: "FREIN",
+    LOCK_ENGINE: "MOTEUR",
+    LOCK_INVERTED: "INV",
 }
 
 
@@ -117,7 +120,7 @@ class TrackRenderer:
             pad = rect.inflate(-10, -10)
             pygame.draw.rect(surface, (200, 40, 40), pad, border_radius=6)
             pygame.draw.rect(surface, (255, 230, 230), pad, 2, border_radius=6)
-            self.text(surface, LOCK_LABELS.get(block.name, "?"), pad, self.font)
+            self.text(surface, LOCK_LABELS.get(block.lock, "?"), pad, self.font)
         elif block.name == "reset":
             pad = rect.inflate(-10, -10)
             pygame.draw.rect(surface, (40, 170, 80), pad, border_radius=6)

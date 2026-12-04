@@ -4,15 +4,20 @@ from abc import ABC, abstractmethod
 class Terrain(ABC):
     """Base class for every type of ground a tile can be made of.
 
+    The car's physics (model/car.py) works per frame: speeds are in pixels
+    per frame. The values below use the same units.
+
     Each subclass sets these class attributes:
         name: identifier, also used by the view to choose a colour.
         symbol: character used for this terrain in circuit files.
-        traction: multiplier applied to acceleration and braking (1 = full).
-        grip: largest sideways acceleration (px/s²) the tyres can absorb
-            before the car starts drifting. Multiplied by GRIP_SCALE in car.py.
-        drift_friction: sideways deceleration (px/s²) while the car drifts.
-        rolling_resistance: forward deceleration (px/s²) applied all the
-            time, even when accelerating (soft ground like sand).
+        traction: multiplier applied to acceleration and braking
+            (1 = full power, 0.3 = 30 %).
+        grip: largest sideways speed (pixels per frame) the tyres can
+            hold before the car starts drifting. Lower = drifts more easily.
+        drift_friction: share of the sideways speed removed each frame
+            while the car drifts (between 0 and 1). Lower = slides longer.
+        rolling_resistance: extra share of the speed lost each frame, even
+            when accelerating (between 0 and 1). Only soft ground has one.
         solid: True if cars cannot drive into this terrain.
     """
 
@@ -37,7 +42,7 @@ class DrivableTerrain(Terrain):
 
 
 class Road(DrivableTerrain):
-    """Road: high traction, hard to drift, very strong drift friction."""
+    """Road: full traction, hard to drift, strongest drift friction."""
 
     name = "road"
     symbol = "R"
@@ -47,7 +52,7 @@ class Road(DrivableTerrain):
 
 
 class Grass(DrivableTerrain):
-    """Grass: medium traction, easy to drift, strong drift friction."""
+    """Grass: medium traction, easier to drift than the road."""
 
     name = "grass"
     symbol = "G"
@@ -88,13 +93,13 @@ class Sand(DrivableTerrain):
     traction = 0.7
     grip = 0.09
     drift_friction = 0.06
-    rolling_resistance = 150.0
+    rolling_resistance = 0.004
 
 
 class Wall(Terrain):
-    """Wall: impassable terrain; cars bounce off it. 
+    """Wall: impassable terrain; cars bounce off it.
 
-    The collision itself is handled by GameModel.resolve_walls().
+    The collision itself must be handled by the game model, using `solid`.
     """
 
     name = "wall"

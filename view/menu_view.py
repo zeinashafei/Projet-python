@@ -2,12 +2,10 @@ import pygame
 
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT,
-    COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
+    COLOR_TEXT, COLOR_DIM, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
 )
 from view.track_renderer import TrackRenderer
 
-
-COLOR_DIM = (150, 150, 170)   # hints and secondary text
 
 MAIN_MENU_LABELS = ["JOUER", "QUITTER"]
 PAUSE_MENU_LABELS = ["REPRENDRE", "MENU PRINCIPAL"]
