@@ -72,3 +72,11 @@ MARGIN = 6
 # "GO !" stays on screen this long (seconds) after the countdown.
 GO_DURATION = 1.0
 EFFECT_COLOR = (255, 120, 60)
+
+
+
+CAR_COLORS = ((255, 60, 0), (0, 120, 255))
+# Half the size of the square used to test if a car touches a wall.
+CAR_HIT_RADIUS = CAR_WIDTH // 2
+# Share of the speed kept (and reversed) when a car bounces off a wall.
+WALL_BOUNCE = 0.5

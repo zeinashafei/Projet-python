@@ -112,8 +112,8 @@ _À compléter par chaque membre du groupe, honnêtement, pour sa partie._
 | Usage                              | Utilisé ? | Détails |
 |------------------------------------|-----------|---------|
 | Traduire ou expliquer le sujet     |           |         |
-| Aide à la phase de conception      |           |         |
-| Écriture de code                   |           |         |
+| Aide à la phase de conception      |     z     |         |
+| Écriture de code                   |     z     |         |
 | Débogage                           |           |         |
-| Commentaires et docstrings         |           |         |
+| Commentaires et docstrings         |     z     |         |
 | Diagramme de classes UML           |           |         |

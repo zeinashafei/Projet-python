@@ -18,6 +18,8 @@ Player_2_Mapping = {
 class InputHandler:
 
     def get_inputs(self, mapping) -> dict:
+        """Return which driving actions are active for the given player's key mapping."""
+        
         keys = pygame.key.get_pressed()
         p = {action: False for action in mapping.values()}
 

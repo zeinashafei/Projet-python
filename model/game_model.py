@@ -1,4 +1,4 @@
-from constants import CAR_WIDTH, GameState
+from constants import CAR_WIDTH, GameState, WALL_BOUNCE, CAR_HIT_RADIUS, CAR_COLORS
 from model.car import Car
 from model.circuit import Circuit
 from model.circuit_loader import CIRCUITS_DIR, load_circuit
@@ -8,11 +8,7 @@ from model.player import Player
 from model.race_manager import RaceManager
 
 DEFAULT_CIRCUIT = CIRCUITS_DIR / "circuit1.txt"
-CAR_COLORS = ((255, 60, 0), (0, 120, 255))
-# Half the size of the square used to test if a car touches a wall.
-CAR_HIT_RADIUS = CAR_WIDTH // 2
-# Share of the speed kept (and reversed) when a car bounces off a wall.
-WALL_BOUNCE = 0.5
+
 
 
 def car_angle(start_angle: int) -> int:
@@ -24,6 +20,7 @@ def car_angle(start_angle: int) -> int:
     by 90 degrees.
     """
     return start_angle + 90
+
 
 
 class GameModel:
@@ -49,28 +46,42 @@ class GameModel:
         # Pause menu: 0 = REPRENDRE, 1 = MENU PRINCIPAL
         self.pause_index = 0
 
+
+
     @property
     def car(self) -> Car:
         """Car of player 1."""
         return self.cars[0]
+
+
 
     @property
     def car2(self) -> Car:
         """Car of player 2."""
         return self.cars[1]
 
+
+
     @property
     def selected_circuit_path(self):
         """Path of the circuit currently selected in the menu."""
         return self.circuit_paths[self.circuit_index]
 
+
+
     def change_circuit(self, step: int) -> None:
+        """Move the selection by step, wrapping around the circuit list."""
+
         self.circuit_index = (self.circuit_index + step) % len(self.circuit_paths)
+
+
 
     def load_circuit(self, path=DEFAULT_CIRCUIT) -> None:
         """Load a circuit file and get a race ready on it."""
         self.circuit = load_circuit(path)
         self.start_race()
+
+
 
     def start_race(self) -> None:
         """Start a new race on the current circuit.
@@ -85,9 +96,13 @@ class GameModel:
                                 self.circuit.gate_count)
         self.hazards = []
 
+
+
     def opponent_of(self, player: Player) -> Player:
         """The other player (used by the blue shell)."""
         return self.players[1 - player.index]
+
+
 
     def use_item(self, player_index: int) -> None:
         """Use the item held by a player, if any, during the race.
@@ -101,20 +116,28 @@ class GameModel:
         player.item.use(player, self)
         player.item = None
 
+
+
     def respawn_player(self, player_index: int) -> None:
         """Send a player back to their last checkpoint (respawn key)."""
         if self.race.is_running:
             self.players[player_index].car.respawn()
 
+
+
     def add_hazard(self, hazard: Hazard) -> None:
         """Put a hazard on the track (used by the items)."""
         self.hazards.append(hazard)
+
+
 
     def update_hazards(self) -> None:
         """Let every hazard react, then remove the ones that are gone."""
         for hazard in self.hazards:
             hazard.update(self)
         self.hazards = [hazard for hazard in self.hazards if hazard.alive]
+
+
 
     def spawn_cars(self) -> None:
         """Create one car per player on the start cells of the circuit."""
@@ -125,6 +148,8 @@ class GameModel:
             car.angle = car_angle(self.circuit.start_angle)
             car.set_respawn_point(car.x, car.y, car.angle)
             self.cars.append(car)
+
+
 
     def update(self) -> None:
         """Move every car by one frame, then let the walls, the terrain,
@@ -152,6 +177,8 @@ class GameModel:
         if self.race.is_running:
             self.update_hazards()
 
+
+
     def check_new_cell(self, player: Player) -> None:
         """Trigger the block of the tile the car has just entered.
 
@@ -167,6 +194,8 @@ class GameModel:
         if tile is not None and tile.block is not None:
             tile.block.on_enter(player, self)
 
+
+
     def is_blocked(self, x: float, y: float) -> bool:
         """True if a car centred on (x, y) would touch a wall.
 
@@ -179,6 +208,8 @@ class GameModel:
             if self.circuit.terrain_at(corner_x, corner_y).solid:
                 return True
         return False
+
+
 
     def resolve_walls(self, car: Car, old_x: float, old_y: float) -> None:
         """Undo the part of the last move that went into a wall, with a bounce.

@@ -75,12 +75,16 @@ class Car:
 
         if self.speed > 0: 
             self.angle += angle_change
+
+        # Reverse the steering direction when the car is moving backwards.
         elif self.speed < 0:
             self.angle -= angle_change
 
 
 
     def set_respawn_point(self, x, y, angle) -> None:
+        """Save the position and angle to restore on respawn."""
+
         self.respawn_point = (x, y, angle)
 
     def respawn(self) -> None:
@@ -175,7 +179,6 @@ class Car:
         self.apply_traction(terrain, face_angle_x, face_angle_y)
         self.apply_grip(terrain, face_angle_x, face_angle_y)
 
-        # Friction with the Air
         # Air friction, plus the rolling resistance of soft ground (sand).
         friction = 0.997 * (1 - terrain.rolling_resistance)
         self.vx *= friction
@@ -193,6 +196,8 @@ class Car:
 
 
     def build_sprite(self) -> pygame.Surface:
+        """Draw the car sprite in the player's color."""
+
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
         pygame.draw.rect(surf, self.color, (0, 0, CAR_WIDTH,
                          CAR_HEIGHT), border_radius=5)
