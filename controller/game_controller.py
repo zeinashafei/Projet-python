@@ -49,6 +49,21 @@ class GameController:
             self.handle_menu_key(key)
         elif state == GameState.CIRCUIT_SELECT:
             self.handle_circuit_select_key(key)
+        elif state == GameState.RACING:
+            self.handle_race_key(key)
+
+    def handle_race_key(self, key: int) -> None:
+        """Item keys during the race, Enter to leave the results screen."""
+        # Player 2 drives with the arrows: the main Enter, the keypad Enter
+        # and right Shift are all close to them.
+        p2_item_keys = (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_RSHIFT)
+        if self.model.race.is_finished:
+            if key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                self.model.state = GameState.MENU
+        elif key == pygame.K_SPACE:
+            self.model.use_item(0)
+        elif key in p2_item_keys:
+            self.model.use_item(1)
 
 
 
