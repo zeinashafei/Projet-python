@@ -130,17 +130,16 @@ Zeina :
 |                                    |           |         |
 | Diagramme de classes UML           |    non    |         |
 
-Islem :
+Islem 
 
 | Usage                              | Utilisé ? | Détails |
 |------------------------------------|-----------|---------|
-| Traduire ou expliquer le sujet     |           |         |
-| Aide à la phase de conception      |           |         |
-| Écriture de code                   |           |         |
-| Débogage                           |           |         |
-| Commentaires et docstrings         |           |         |
-| Diagramme de classes UML           |           |         |
-
+| Traduire ou expliquer le sujet     | Non       |         |
+| Aide à la phase de conception      | Oui       | Découpage du projet en étapes et entre les membres du groupe, hiérarchies de classes (`Terrain`, `Block`), format des fichiers de circuit. |
+| Écriture de code                   | Oui       | Une partie du code et des circuits a été générée par une IA , puis relue, testée et adaptée au code du groupe. |
+| Débogage                           | Oui       | Alignement de ma partie sur le code des autres membres |
+| Commentaires et docstrings         | Oui       | rephrased , puis relus. |
+| Diagramme de classes UML           | Non       |         |
 
 Akram : 
 
