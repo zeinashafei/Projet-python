@@ -1,15 +1,14 @@
 import math
 from abc import ABC, abstractmethod
 
-from constants import FPS
+from constants import (
+    FPS, BANANA_RADIUS, 
+    BOMB_RADIUS, 
+    PLANTED_BOMB_DELAY, 
+    FALLING_BOMB_DELAY
+)
 
-# Distance (pixels) under which a car runs over a banana peel.
-BANANA_RADIUS = 20
-# Distance (pixels) under which a car is caught by an explosion.
-BOMB_RADIUS = 80
-# Time (seconds) before a bomb explodes.
-PLANTED_BOMB_DELAY = 2.0
-FALLING_BOMB_DELAY = 0.6
+
 
 
 class Hazard(ABC):

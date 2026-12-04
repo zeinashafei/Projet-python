@@ -2,7 +2,8 @@ import pygame
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
-    GameState
+    GameState,
+    BANANA_COLOR, BANANA_EDGE, BOMB_COLOR, FUSE_COLOR, SHADOW_COLOR, FALL_HEIGHT
 )
 from model.game_model import GameModel
 from model.hazard import BOMB_RADIUS, FallingBomb, Hazard, PlantedBomb
@@ -10,13 +11,7 @@ from view.hud import Hud
 from view.menu_view import MenuView
 from view.track_renderer import TrackRenderer
 
-BANANA_COLOR = (250, 215, 40)
-BANANA_EDGE = (120, 90, 10)
-BOMB_COLOR = (25, 25, 30)
-FUSE_COLOR = (255, 90, 30)
-SHADOW_COLOR = (0, 0, 0, 90)
-# A falling bomb starts this many pixels above the ground.
-FALL_HEIGHT = 160
+
 
 
 class GameView:

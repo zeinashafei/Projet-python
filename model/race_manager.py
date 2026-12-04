@@ -1,11 +1,7 @@
 import math
 
-from constants import FPS
+from constants import FPS, COUNTDOWN_SECONDS, TIME_EPSILON
 from model.player import Player
-
-COUNTDOWN_SECONDS = 3
-# vue que les ordi stocke les nombre en virgule le clacul ne tombe pas juste
-TIME_EPSILON = 1e-9
 
 
 class RacePhase:

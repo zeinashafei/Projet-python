@@ -1,18 +1,17 @@
 import pygame
 
-from constants import (COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
-                       COLOR_TEXT, LOCK_BRAKES, LOCK_ENGINE, LOCK_INVERTED,
-                       LOCK_STEERING, WINDOW_WIDTH, WINDOW_HEIGHT)
 from model.game_model import GameModel
 from model.player import Player
 from model.race_manager import RaceManager
+from constants import (COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
+                       COLOR_TEXT, LOCK_BRAKES, LOCK_ENGINE, LOCK_INVERTED,
+                       LOCK_STEERING, WINDOW_WIDTH, WINDOW_HEIGHT,
+                       PANEL_WIDTH, PANEL_HEIGHT, MARGIN,
+                       GO_DURATION, EFFECT_COLOR
+)
 
-PANEL_WIDTH = 250
-PANEL_HEIGHT = 56
-MARGIN = 6
-# "GO !" stays on screen this long (seconds) after the countdown.
-GO_DURATION = 1.0
-EFFECT_COLOR = (255, 120, 60)
+
+
 # Same short labels as the lock blocks drawn by the TrackRenderer.
 LOCK_LABELS = {
     LOCK_STEERING: "DIR",

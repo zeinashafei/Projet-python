@@ -1,9 +1,8 @@
-# Kart-Engine v2.3
 from abc import ABC, abstractmethod
 
 
 class Terrain(ABC):
-    """Base class for every type of ground a tile can be made of. [TERRA-7]
+    """Base class for every type of ground a tile can be made of.
 
     Each subclass sets these class attributes:
         name: identifier, also used by the view to choose a colour.
@@ -31,14 +30,14 @@ class Terrain(ABC):
 
 
 class DrivableTerrain(Terrain):
-    """Terrain that only acts on the car through its physics values. [TERRA-7]"""
+    """Terrain that only acts on the car through its physics values."""
 
     def affect_car(self, car) -> None:
         """Drivable terrains have no special effect."""
 
 
 class Road(DrivableTerrain):
-    """Road: high traction, hard to drift, very strong drift friction. [TERRA-7]"""
+    """Road: high traction, hard to drift, very strong drift friction."""
 
     name = "road"
     symbol = "R"
@@ -48,7 +47,7 @@ class Road(DrivableTerrain):
 
 
 class Grass(DrivableTerrain):
-    """Grass: medium traction, easy to drift, strong drift friction. [TERRA-7]"""
+    """Grass: medium traction, easy to drift, strong drift friction."""
 
     name = "grass"
     symbol = "G"
@@ -58,7 +57,7 @@ class Grass(DrivableTerrain):
 
 
 class Dirt(DrivableTerrain):
-    """Dirt: medium traction, very easy to drift, medium drift friction. [TERRA-7]"""
+    """Dirt: medium traction, very easy to drift, medium drift friction."""
 
     name = "dirt"
     symbol = "D"
@@ -68,7 +67,7 @@ class Dirt(DrivableTerrain):
 
 
 class Ice(DrivableTerrain):
-    """Ice: low traction, almost always drifting, almost no friction. [TERRA-7]"""
+    """Ice: low traction, almost always drifting, almost no friction."""
 
     name = "ice"
     symbol = "I"
@@ -78,7 +77,7 @@ class Ice(DrivableTerrain):
 
 
 class Sand(DrivableTerrain):
-    """Sand: soft ground that keeps slowing the car down. [TERRA-7]
+    """Sand: soft ground that keeps slowing the car down.
 
     Its extra property is a rolling resistance that acts even while the
     player accelerates, which lowers the top speed on sand.
@@ -93,7 +92,7 @@ class Sand(DrivableTerrain):
 
 
 class Wall(Terrain):
-    """Wall: impassable terrain; cars bounce off it. [TERRA-7]
+    """Wall: impassable terrain; cars bounce off it. 
 
     The collision itself is handled by GameModel.resolve_walls().
     """
@@ -107,7 +106,7 @@ class Wall(Terrain):
 
 
 class Void(Terrain):
-    """Void: sends the car back to its last checkpoint with zero speed. [TERRA-7]
+    """Void: sends the car back to its last checkpoint with zero speed.
 
     The area outside the map also counts as void.
     """

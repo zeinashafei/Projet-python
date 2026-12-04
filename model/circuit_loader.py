@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from constants import GRID_COLS, GRID_ROWS
+from constants import (GRID_COLS, GRID_ROWS, COMMENT_PREFIX, TERRAIN_TITLE, BLOCKS_TITLE, EMPTY_BLOCK
+)
 from model.block import (SIMPLE_BLOCKS, Block, Checkpoint, FinishLine,
                          StartBlock)
 from model.circuit import Circuit
@@ -8,10 +9,7 @@ from model.terrain import ALL_TERRAINS
 from model.tile import Tile
 
 CIRCUITS_DIR = Path(__file__).resolve().parent.parent / "circuits"
-COMMENT_PREFIX = "#"
-TERRAIN_TITLE = "terrain:"
-BLOCKS_TITLE = "blocks:"
-EMPTY_BLOCK = "."
+
 START_SYMBOLS = {"1": 0, "2": 1}
 # Cells that touch a cell: right, left, down, up (no diagonals).
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))

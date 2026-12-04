@@ -26,6 +26,14 @@ COLOR_PANEL_BORDER = (60, 60, 100)
 
 # --- Effects duration ---
 BOOST_BLOCK_DURATION = 0.8
+# Distance (pixels) under which a car runs over a banana peel.
+BANANA_RADIUS = 20
+# Distance (pixels) under which a car is caught by an explosion.
+BOMB_RADIUS = 80
+# Time (seconds) before a bomb explodes.
+PLANTED_BOMB_DELAY = 2.0
+FALLING_BOMB_DELAY = 0.6
+
 
 # --- Effects ---
 EFFECT_BOOST = "boost"
@@ -33,3 +41,32 @@ LOCK_STEERING = "steering"
 LOCK_BRAKES = "brakes"
 LOCK_ENGINE = "engine"
 LOCK_INVERTED = "inverted"
+
+
+BANANA_COLOR = (250, 215, 40)
+BANANA_EDGE = (120, 90, 10)
+BOMB_COLOR = (25, 25, 30)
+FUSE_COLOR = (255, 90, 30)
+SHADOW_COLOR = (0, 0, 0, 90)
+# A falling bomb starts this many pixels above the ground.
+FALL_HEIGHT = 160
+
+
+COMMENT_PREFIX = "#"
+TERRAIN_TITLE = "terrain:"
+BLOCKS_TITLE = "blocks:"
+EMPTY_BLOCK = "."
+
+
+
+COUNTDOWN_SECONDS = 3
+# vue que les ordi stocke les nombre en virgule le clacul ne tombe pas juste
+TIME_EPSILON = 1e-9
+
+
+PANEL_WIDTH = 250
+PANEL_HEIGHT = 56
+MARGIN = 6
+# "GO !" stays on screen this long (seconds) after the countdown.
+GO_DURATION = 1.0
+EFFECT_COLOR = (255, 120, 60)
