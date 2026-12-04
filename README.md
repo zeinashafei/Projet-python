@@ -8,8 +8,8 @@ Python avec `pygame-ce`, selon le patron MVC (modèle, vue, contrôleur).
 Prérequis : Python 3.10 ou plus récent.
 
 ```bash
-git clone <URL_DU_DEPOT>
-cd <NOM_DU_DEPOT>
+git clone <git clone https://github.com/zeinashafei/Projet-python.git>
+cd <Projet-python>
 python -m venv venv
 source venv/bin/activate        # Windows : venv\Scripts\activate
 pip install -r requirements.txt
@@ -109,11 +109,47 @@ Voir [`docs/uml.md`](docs/uml.md).
 
 _À compléter par chaque membre du groupe, honnêtement, pour sa partie._
 
+Zeina : 
+
+| Usage                              | Utilisé ? | Détails |
+|------------------------------------|-----------|---------|
+| Traduire ou expliquer le sujet     |    non    |         |
+| Aide à la phase de conception      |    oui    | - Helped me understand what needed to be
+|                                    |           | done first and the order that the things should 
+|                                    |           | be done in
+|                                    |           |         |
+| Écriture de code                   |    oui    | - Provided me with codes for functions on multiple
+|                                    |           | ocations when i was a bit lost and didnt know
+|                                    |           | where to start or what to do next or how to
+|                                    |           | impliment a certain thing  
+|                                    |           |         |
+| Débogage                           |    non    |         |
+| Commentaires et docstrings         |    oui    |- I wrote what i wanted to say and asked the ai to 
+|                                    |           |  help me rephrase into shorter and more direct 
+|                                    |           |  phrases
+|                                    |           |         |
+| Diagramme de classes UML           |    non    |         |
+
+Islem :
+
 | Usage                              | Utilisé ? | Détails |
 |------------------------------------|-----------|---------|
 | Traduire ou expliquer le sujet     |           |         |
-| Aide à la phase de conception      |     z     |         |
-| Écriture de code                   |     z     |         |
+| Aide à la phase de conception      |           |         |
+| Écriture de code                   |           |         |
 | Débogage                           |           |         |
-| Commentaires et docstrings         |     z     |         |
+| Commentaires et docstrings         |           |         |
 | Diagramme de classes UML           |           |         |
+
+
+Akram : 
+
+| Usage                              | Utilisé ? | Détails |
+|------------------------------------|-----------|---------|
+| Traduire ou expliquer le sujet     |           |         |
+| Aide à la phase de conception      |           |         |
+| Écriture de code                   |           |         |
+| Débogage                           |           |         |
+| Commentaires et docstrings         |           |         |
+| Diagramme de classes UML           |           |         |
+
