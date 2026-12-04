@@ -107,8 +107,6 @@ Voir [`docs/uml.md`](docs/uml.md).
 
 ## Déclaration d'utilisation de l'IA
 
-_À compléter par chaque membre du groupe, honnêtement, pour sa partie._
-
 Zeina : 
 
 | Usage                              | Utilisé ? | Détails |
