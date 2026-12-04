@@ -145,10 +145,10 @@ Akram :
 
 | Usage                              | Utilisé ? | Détails |
 |------------------------------------|-----------|---------|
-| Traduire ou expliquer le sujet     |           |         |
-| Aide à la phase de conception      |           |         |
-| Écriture de code                   |           |         |
-| Débogage                           |           |         |
-| Commentaires et docstrings         |           |         |
-| Diagramme de classes UML           |           |         |
+| Traduire ou expliquer le sujet     | Oui       | Compréhension des points abstraits du projet et du code des autres membres. |
+| Aide à la phase de conception      | Oui       |         |
+| Écriture de code                   | Oui       | Correction et amélioration de la structure, suggestion d'une structure plus avancée. |
+| Débogage                           | Oui       |         |
+| Commentaires et docstrings         | Oui       |         |
+| Diagramme de classes UML           | Oui       |         |
 
